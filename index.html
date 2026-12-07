@@ -86,7 +86,27 @@ summary{cursor:pointer;font-weight:600;font-size:17px;min-height:32px}
 .small{font-size:14px;color:var(--ink2)}
 .small a{color:var(--acd)}
 footer{color:var(--mut);font-size:13px}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack td.n{text-align:start}}
+@media(max-width:600px){
+.stack thead{display:none}.stack,.stack tbody{display:block}
+.stack tbody{display:grid;gap:10px}
+.stack tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;background:var(--sf);border-radius:14px;padding:14px 16px}
+.stack td{display:block;border:0;padding:0;text-align:start;font-size:16px;font-weight:600}
+.stack td.n{text-align:start}
+.stack td::before{content:attr(data-l);display:block;font-size:13px;font-weight:400;color:var(--mut);margin-bottom:3px}
+.stack td:first-child{grid-column:1/-1;font-size:17px}.stack td:first-child::before{display:none}
+.stack td input{width:100%;font-weight:400}
+.stat svg{display:none}.stat{padding:12px}.stat b{font-size:22px}.stat span{font-size:13px}
+.hint{font-size:14px}.small{font-size:15px}.bigsub{font-size:15px}
+.kpi{padding:12px 14px}.kpi span{font-size:13px}.kpi b{font-size:19px}
+.legend{font-size:15px}
+#pbc text{font-size:18px}
+.earn div{padding:14px 16px}.earn b{font-size:26px}
+.devhead img{width:84px;height:108px}.devhead .dn{font-size:19px}
+.devprice{display:none}
+.row{gap:10px}
+.brands{gap:12px 18px}.brands img{height:30px;max-width:130px;padding:6px 10px}
+.cta{font-size:17px}
+}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .35s ease}}
 .hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:end}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
@@ -302,15 +322,15 @@ function drawChart(r){
   const inv=r.lz?r.adv:r.price, pay=r.lz?r.pay:0, term=r.lz?r.term:0;
   const H=isFinite(r.pb)?Math.min(60,Math.max(24,Math.ceil(r.pb*2/6)*6)):36;
   const pts=[];let c=-inv;pts.push([0,c]);for(let m=1;m<=H;m++){c+=r.profit-(m<=term?pay:0);pts.push([m,c])}
-  const lo=Math.min(...pts.map(p=>p[1])),hi=Math.max(0,...pts.map(p=>p[1]));const VW=($('pbc').parentNode.clientWidth||960)<600?440:960;$('pbc').setAttribute('viewBox','0 0 '+VW+' 300');const L=VW<600?68:76,Rt=VW-(VW<600?14:40),T=30,B=258;
+  const lo=Math.min(...pts.map(p=>p[1])),hi=Math.max(0,...pts.map(p=>p[1]));const VW=($('pbc').parentNode.clientWidth||960)<600?440:960;const VH=VW<600?380:300;$('pbc').setAttribute('viewBox','0 0 '+VW+' '+VH);const L=VW<600?100:76,Rt=VW-(VW<600?14:40),T=34,B=VH-46;
   const X=m=>L+(Rt-L)*m/H,Y=v=>T+(B-T)*(hi-v)/((hi-lo)||1);
   const sh=v=>{const a=Math.abs(v);return (v<0?'−':'')+(a>=1e9?(a/1e9).toFixed(1).replace('.',',')+' млрд':a>=1e6?(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' млн':Math.round(a/1e3)+' тыс.')};
   const line=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
-  const y0=Y(0);let g='<defs><clipPath id="cpos"><rect x="0" y="0" width="2000" height="'+y0+'"/></clipPath><clipPath id="cneg"><rect x="0" y="'+y0+'" width="2000" height="'+(300-y0)+'"/></clipPath></defs>';
+  const y0=Y(0);let g='<defs><clipPath id="cpos"><rect x="0" y="0" width="2000" height="'+y0+'"/></clipPath><clipPath id="cneg"><rect x="0" y="'+y0+'" width="2000" height="'+(VH-y0)+'"/></clipPath></defs>';
   const area=line+' L'+X(H)+' '+y0+' L'+X(0)+' '+y0+' Z';
   g+='<path d="'+area+'" fill="var(--ac)" opacity=".18" clip-path="url(#cpos)"/><path d="'+area+'" fill="var(--bad)" opacity=".10" clip-path="url(#cneg)"/>';
   const ys=[];[0,lo,hi,hi/2].forEach(v=>{if(ys.every(u=>Math.abs(Y(u)-Y(v))>=22))ys.push(v)});ys.forEach(v=>{g+='<line x1="'+L+'" x2="'+Rt+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--ln)" '+(v===0?'stroke-width="1.5" stroke="var(--mut)"':'')+'/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="12" fill="var(--mut)">'+(v===0?'0':sh(v))+'</text>'});
-  for(let m=0;m<=H;m+=(H>36||VW<600?12:6))g+='<text x="'+X(m)+'" y="284" text-anchor="'+(m===H?'end':m===0?'start':'middle')+'" font-size="12" fill="var(--mut)">'+m+(m===0?'':' мес.')+'</text>';
+  for(let m=0;m<=H;m+=(H>36||VW<600?12:6))g+='<text x="'+X(m)+'" y="'+(VH-14)+'" text-anchor="'+(m===H?'end':m===0?'start':'middle')+'" font-size="12" fill="var(--mut)">'+m+(m===0?'':' мес.')+'</text>';
   if(term&&term<H)g+='<line x1="'+X(term)+'" x2="'+X(term)+'" y1="'+T+'" y2="'+B+'" stroke="var(--mut)" stroke-dasharray="3 4"/><text x="'+(X(term)+6)+'" y="'+(T+12)+'" font-size="12" fill="var(--mut)">конец лизинга</text>';
   g+='<path d="'+line+'" fill="none" stroke="var(--acd)" stroke-width="3" stroke-linejoin="round"/>';
   if(isFinite(r.pb)&&r.pb<=H){const px=X(r.pb);g+='<circle cx="'+px+'" cy="'+y0+'" r="7" fill="var(--ac)" stroke="var(--bg)" stroke-width="3"/><text x="'+(px+14)+'" y="'+(y0+24)+'" font-size="15" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--sf)" stroke-width="6">Аппарат окупился: '+months(r.pb)+'</text>'}
